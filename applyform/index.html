@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Loan Enquiry Form | HandLoan.ai</title>
+  <meta name="description" content="Send a personal or business loan enquiry to HandLoan.ai. HandLoan.ai is a loan facilitation platform, not a lender.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#046f96">
+  <link rel="icon" href="favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="favicon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Rubik:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand: #046f96;       /* HandLoan brand blue (dark shade: white text passes contrast) */
+      --brand-hover: #035a7a;
+      --brand-light: #06a3da;
+      --brand-50: #eef9ff;
+      --accent: #34ad54;      /* progress bar */
+      --ink: #13254a;
+      --text: #3a4963;
+      --muted: #64748b;
+      --line: #d5dde8;
+      --bg: #edf1f6;
+      --card: #ffffff;
+      --error: #c0262d;
+      --radius: 14px;
+      --f-head: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --f-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.5 var(--f-body);
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+
+    header { padding: 18px 0 6px; text-align: center; }
+    header img { width: 150px; height: auto; display: inline-block; }
+    header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .card {
+      background: var(--card); border-radius: var(--radius); margin-top: 14px;
+      box-shadow: 0 1px 2px rgba(11,31,69,.06), 0 4px 14px rgba(11,31,69,.06);
+      padding: 20px 18px 22px;
+    }
+    .back {
+      display: inline-flex; align-items: center; gap: 4px; margin: -6px 0 8px -6px; padding: 6px;
+      background: none; border: 0; color: var(--brand); font: 700 14px var(--f-body); cursor: pointer;
+    }
+    .back[hidden] { display: none; }
+    h1 { font: 600 19px/1.3 var(--f-head); color: var(--ink); margin: 0 0 14px; }
+    .hint { font-size: 14px; color: var(--muted); margin: -8px 0 14px; }
+
+    /* Step 1: options with the radio on the right (like Facebook lead forms) */
+    .option {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border: 1.5px solid var(--line); border-radius: 10px; padding: 15px 14px;
+      font-size: 17px; color: var(--ink); cursor: pointer; margin-bottom: 12px; min-height: 56px;
+    }
+    .option:last-child { margin-bottom: 0; }
+    .option input { width: 24px; height: 24px; margin: 0; accent-color: var(--brand); flex: none; }
+    .option:has(input:checked) { border-color: var(--brand); background: var(--brand-50); }
+    .option:focus-within { outline: 3px solid rgba(4,111,150,.25); outline-offset: 1px; }
+
+    /* Step 2: fields */
+    .field { margin-bottom: 18px; }
+    .field:last-of-type { margin-bottom: 4px; }
+    label.lbl { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+    .input {
+      width: 100%; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0;
+      padding: 8px 2px; font: 18px var(--f-body); color: var(--ink); background: transparent;
+    }
+    .input::placeholder { color: #a3b0c2; }
+    .input:focus { outline: none; border-bottom-color: var(--brand); }
+    .phone { display: flex; align-items: flex-end; gap: 8px; }
+    .phone span { font-size: 18px; color: var(--ink); padding: 8px 0; border-bottom: 1.5px solid var(--line); }
+    .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+    .field-err { font-size: 13px; color: var(--error); margin: 4px 0 0; }
+    .field-err:empty { display: none; }
+    .input[aria-invalid="true"] { border-bottom-color: var(--error); }
+
+    /* Step 3: captcha */
+    .captcha { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .captcha img {
+      width: 220px; max-width: 70%; height: auto; aspect-ratio: 220 / 70;
+      border: 1px solid var(--line); border-radius: 8px; background: #f4f9fd;
+    }
+    .refresh {
+      border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px;
+      font: 700 14px var(--f-body); color: var(--brand); cursor: pointer;
+    }
+    .code { letter-spacing: 6px; font-size: 22px; text-align: center; }
+
+    /* Step 4: privacy */
+    .policy { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+    .check { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--text); margin-bottom: 14px; cursor: pointer; }
+    .check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--brand); flex: none; }
+    .links { margin: 4px 0 0; display: grid; gap: 6px; }
+    .links a { color: var(--brand); font-weight: 700; font-size: 14px; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+
+    .step-err { color: var(--error); font-size: 14px; margin: 12px 0 0; }
+    .step-err:empty { display: none; }
+
+    /* Progress + button: right under the card */
+    .actions { margin-top: 14px; }
+    .progress { height: 4px; background: #dfe5ec; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+    .progress div { height: 100%; width: 25%; background: var(--accent); transition: width .25s ease; }
+    .btn {
+      width: 100%; min-height: 52px; border: 0; border-radius: 10px; background: var(--brand); color: #fff;
+      font: 700 18px var(--f-body); cursor: pointer;
+    }
+    .btn:hover { background: var(--brand-hover); }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .btn:focus-visible { outline: 3px solid rgba(4,111,150,.35); outline-offset: 2px; }
+
+    /* Thank-you */
+    .done { text-align: center; padding: 28px 20px 26px; }
+    .done .tick {
+      width: 64px; height: 64px; border-radius: 50%; background: #ebf8ef; color: var(--accent);
+      display: grid; place-items: center; margin: 0 auto 14px; font-size: 34px; font-weight: 800;
+    }
+    .done h1 { margin-bottom: 10px; font-size: 22px; }
+    .done p { margin: 0 0 12px; }
+    .hours {
+      margin: 16px auto 14px; padding: 12px 14px; max-width: 320px;
+      background: var(--brand-50); border-radius: 10px; font-size: 15px; color: var(--ink);
+    }
+    .hours strong { display: block; font-family: var(--f-head); font-weight: 600; margin-bottom: 2px; }
+    .done .more a { color: var(--brand); font-weight: 700; }
+
+    footer { font-size: 12px; color: var(--muted); text-align: center; padding: 18px 0 8px; line-height: 1.6; }
+    footer a { color: var(--muted); }
+
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    [hidden] { display: none !important; }
+
+    /* ---------- Assistant (after submit): the girl is the first thing in the thank-you card, waving in her
+       own space, so nothing can cover her, her hand or the text, and she's visible on every phone. ---------- */
+    .assistant { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: -6px 0 14px; }
+    .chat-cta {
+      display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--brand-100, #d7f0fb);
+      background: var(--brand-50); color: var(--brand); border-radius: 999px; padding: 9px 16px;
+      font: 700 15px var(--f-body); cursor: pointer;
+    }
+    .chat-cta:hover { background: #dff3fd; }
+    .chat-cta:focus-visible { outline: 3px solid rgba(4,111,150,.3); outline-offset: 2px; }
+    .avatar {
+      position: relative; display: block; width: min(250px, 66vw); aspect-ratio: 4 / 3; padding: 0; border: 0;
+      background: transparent; cursor: pointer; transition: transform .25s ease;
+    }
+    .avatar:hover { transform: translateY(-3px); }
+    .avatar:focus-visible { outline: 3px solid var(--brand-light); outline-offset: 2px; border-radius: 12px; }
+    .media {
+      position: absolute; inset: 0;
+      /* The video frame cuts her off at the right and bottom (it was made for a screen corner). Fade those two
+         edges softly into the card so no hard line or box ever shows; her waving hand (left side) is untouched. */
+      -webkit-mask-image: linear-gradient(to left, transparent 0, #000 18%), linear-gradient(to top, transparent 0, #000 22%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to left, transparent 0, #000 18%), linear-gradient(to top, transparent 0, #000 22%);
+      mask-composite: intersect;
+    }
+    .media img, .media video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; object-position: bottom right; transition: opacity .3s;
+    }
+    .media video { opacity: 0; }
+    .media.is-playing video { opacity: 1; }
+    .media.is-playing img { opacity: 0; }
+    .badge {
+      position: absolute; right: 6%; bottom: 8%; display: grid; place-items: center;
+      width: 36px; height: 36px; border: 2px solid #fff; border-radius: 50%; background: var(--brand-light); color: #fff;
+    }
+
+    /* Chat (iamkratu.ai in an iframe): a panel over the page, with its own Close bar */
+    .chat {
+      position: fixed; right: 12px; bottom: 12px; z-index: 70; display: flex; flex-direction: column;
+      width: min(400px, calc(100vw - 24px));
+      height: min(640px, calc(100vh - 24px)); height: min(640px, calc(100dvh - 24px));
+      overflow: hidden; border-radius: 20px; background: #0f172a; box-shadow: 0 24px 60px rgba(11,31,69,.3);
+    }
+    .chat-head {
+      flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 8px 8px 16px; background: #0b1224; color: #e2e8f0; font: 600 15px var(--f-head);
+    }
+    .chat-close {
+      display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 8px 14px;
+      background: rgba(255,255,255,.1); color: #fff; font: 700 14px var(--f-body); cursor: pointer;
+    }
+    .chat-close:hover { background: rgba(255,255,255,.18); }
+    .chat-body { position: relative; flex: 1; min-height: 0; background: #0f172a; }
+    .chat-body iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .chat-loading {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #cbd8ee; font-size: 15px; padding: 20px; text-align: center;
+    }
+    .chat-note {
+      flex: none; margin: 0; padding: 8px 14px 10px; border-top: 1px solid rgba(255,255,255,.08);
+      background: #0f172a; color: #94a3b8; font-size: 12.5px; line-height: 1.45;
+    }
+    .chat-note strong { color: #e2e8f0; }
+    @media (max-width: 480px) { .chat { inset: 8px; width: auto; height: auto; border-radius: 16px; } }
+    @media (prefers-reduced-motion: reduce) { .progress div, .avatar, .media img, .media video { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="https://handloan.ai/" aria-label="HandLoan.ai home"><img src="logo.png" alt="HandLoan.ai" width="150" height="40"></a>
+      <p>Loan enquiry form</p>
+    </header>
+
+    <main id="form" class="card" aria-live="polite">
+      <button type="button" class="back" id="back" hidden>&lsaquo; Back</button>
+
+      <!-- Step 1 -->
+      <section class="step" data-step="1">
+        <h1 id="s1-title">Employment Type</h1>
+        <div role="radiogroup" aria-labelledby="s1-title">
+          <label class="option">Salaried <input type="radio" name="employment" value="Salaried"></label>
+          <label class="option">Self-Employed <input type="radio" name="employment" value="Self-Employed"></label>
+        </div>
+        <p class="step-err" role="alert"></p>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step" data-step="2" hidden>
+        <h1>Your details</h1>
+        <div class="field">
+          <label class="lbl" for="first_name">First name</label>
+          <input class="input" id="first_name" name="first_name" autocomplete="given-name" maxlength="40" placeholder="Enter your answer.">
+          <p class="field-err" id="first_name-err"></p>
+        </div>
+        <div class="field">
+          <label class="lbl" for="last_name">Last name</label>
+          <input class="input" id="last_name" name="last_name" autocomplete="family-name" maxlength="40" placeholder="Enter your answer.">
+          <p class="field-err" id="last_name-err"></p>
+        </div>
+        <div class="field">
+          <label class="lbl" for="mobile">Mobile number</label>
+          <div class="phone">
+            <span aria-hidden="true">+91</span>
+            <input class="input" id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210">
+          </div>
+          <p class="field-err" id="mobile-err"></p>
+          <p class="note">HandLoan.ai may contact you on this number to follow up.</p>
+        </div>
+        <div class="field">
+          <label class="lbl" for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Enter your answer.">
+          <p class="field-err" id="email-err"></p>
+        </div>
+        <p class="step-err" role="alert"></p>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="step" data-step="3" hidden>
+        <h1>Security check</h1>
+        <p class="hint">Type the 5 digits you see in the picture.</p>
+        <div class="captcha">
+          <img id="captcha-img" alt="Security code picture. If you can't read it, tap New code." width="220" height="70">
+          <button type="button" class="refresh" id="captcha-new">New code</button>
+        </div>
+        <label class="lbl" for="captcha">Security code</label>
+        <input class="input code" id="captcha" name="captcha" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="•••••">
+        <p class="step-err" role="alert"></p>
+      </section>
+
+      <!-- Step 4 -->
+      <section class="step" data-step="4" hidden>
+        <h1>Privacy policy</h1>
+        <p class="policy">
+          HandLoan.ai is a loan facilitation platform, <strong>not a lender</strong>. Loans are offered by our lending
+          partners, subject to their own checks. This form is for Indian residents aged 21 to 58 with a monthly income
+          of ₹15,000 or more.
+        </p>
+        <label class="check">
+          <input type="checkbox" id="consent" name="consent" value="yes">
+          <span>I agree to the Privacy Policy and Terms &amp; Conditions, and to HandLoan.ai contacting me about this
+          enquiry by call, SMS, WhatsApp and email. HandLoan.ai will share my details only with a lending partner listed
+          on its website, and only after telling me which lender and taking my consent.</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="marketing" name="marketing" value="yes">
+          <span>Optional: Send me information about other loan products by SMS, WhatsApp or email. I can withdraw this
+          at any time.</span>
+        </label>
+        <div class="links">
+          <a href="https://handloan.ai/privacy-policy/" target="_blank" rel="noopener">View Privacy Policy</a>
+          <a href="https://handloan.ai/terms/" target="_blank" rel="noopener">View Terms &amp; Conditions</a>
+        </div>
+        <p class="step-err" role="alert"></p>
+      </section>
+
+      <!-- Spam trap: real people never see or fill this -->
+      <div class="hp" aria-hidden="true"><label>Website <input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+    </main>
+
+    <div class="actions" id="actions">
+      <div class="progress" aria-hidden="true"><div id="progress"></div></div>
+      <button type="button" class="btn" id="next">Continue</button>
+    </div>
+
+    <section id="done" class="card done" hidden aria-live="polite">
+      <!-- Assistant: shown only after the form is submitted (so visitors fill the form first).
+           Tap her (or the button) to open the HandLoan.ai chatbot (iamkratu.ai, in an iframe). -->
+      <div class="assistant" id="assistant" hidden>
+        <button type="button" class="avatar" id="avatar" aria-label="Chat with the HandLoan.ai assistant" aria-expanded="false" aria-controls="chat">
+          <span class="media" id="media">
+            <img id="girl-img" src="video/assistant.png" alt="" width="480" height="360">
+            <video id="girl-video" muted loop playsinline preload="none" aria-hidden="true"></video>
+          </span>
+          <span class="badge" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+        </button>
+        <button type="button" class="chat-cta" id="bubble">💬 <span id="bubble-text">Any questions? Chat with me</span></button>
+      </div>
+      <h1 id="done-title">Hey there!</h1>
+      <p>We help you compare different loan offers in one place using AI and the ONDC network, so you can see which
+        digital options fit your plans. I've passed your loan details to our team, and someone will follow up with you
+        on WhatsApp.</p>
+      <div class="hours">
+        <strong>Office timings</strong>
+        Monday to Friday, 9:30 AM – 6:30 PM<br>
+        Saturday &amp; Sunday: Holiday
+      </div>
+      <p class="more">For more details, visit <a href="https://handloan.ai/">handloan.ai</a></p>
+    </section>
+
+    <footer id="footer">
+      HandLoan.ai is operated by Jatta M Kommerce Private Limited (CIN U58200MH2024PTC428411).<br>
+      HandLoan.ai is not a lender. Loans are offered by the lending partners listed on our website.<br>
+      <a href="https://handloan.ai/privacy-policy/">Privacy</a> ·
+      <a href="https://handloan.ai/terms/">Terms</a> ·
+      <a href="https://handloan.ai/grievance-redressal/">Grievance</a> ·
+      <a href="mailto:help@handloan.ai">help@handloan.ai</a>
+    </footer>
+  </div>
+
+  <div class="chat" id="chat" role="dialog" aria-label="HandLoan.ai Assistant" hidden>
+    <div class="chat-head">
+      <span>HandLoan.ai Assistant</span>
+      <button type="button" class="chat-close" id="chat-close" aria-label="Close chat">Close ✕</button>
+    </div>
+    <div class="chat-body" id="chat-body">
+      <div class="chat-loading" id="chat-loading">Connecting you to our assistant…</div>
+    </div>
+    <p class="chat-note"><strong>AI assistant</strong> · It can't approve loans or make lending decisions. HandLoan.ai is not a lender.</p>
+  </div>
+
+  <script>
+  (function () {
+    var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+    var next = document.getElementById('next');
+    var back = document.getElementById('back');
+    var progress = document.getElementById('progress');
+    var captchaImg = document.getElementById('captcha-img');
+    var started = Date.now();
+    var current = 0;
+    var busy = false;
+    var captchaLoaded = false;
+
+    function $(id) { return document.getElementById(id); }
+    function stepErr(msg) { var el = steps[current].querySelector('.step-err'); if (el) el.textContent = msg || ''; }
+    function fieldErr(id, msg) {
+      $(id + '-err').textContent = msg || '';
+      $(id).setAttribute('aria-invalid', msg ? 'true' : 'false');
+    }
+
+    function show(i) {
+      steps.forEach(function (s, n) { s.hidden = n !== i; });
+      current = i;
+      progress.style.width = ((i + 1) / steps.length * 100) + '%';
+      next.textContent = i === steps.length - 1 ? 'Submit' : 'Continue';
+      back.hidden = i === 0;
+      stepErr('');
+      if (i === 2 && !captchaLoaded) newCaptcha();
+      window.scrollTo(0, 0);
+      var first = steps[i].querySelector('input:not([type=radio]):not([type=checkbox])');
+      if (first && i > 0) setTimeout(function () { first.focus(); }, 50);
+    }
+
+    function newCaptcha() {
+      captchaImg.src = 'api/captcha.php?r=' + Date.now();
+      captchaLoaded = true;
+      $('captcha').value = '';
+    }
+
+    function post(url, data) {
+      var body = new FormData();
+      Object.keys(data).forEach(function (k) { body.append(k, data[k]); });
+      return fetch(url, { method: 'POST', body: body, credentials: 'same-origin' })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Something went wrong. Please try again.' }; }); })
+        .catch(function () { return { ok: false, error: 'No internet connection. Please check it and try again.' }; });
+    }
+
+    var NAME = /^[A-Za-zÀ-ɏऀ-෿ .'-]{1,40}$/;
+
+    function checkStep() {
+      if (current === 0) {
+        if (!document.querySelector('input[name=employment]:checked')) { stepErr('Please choose your employment type.'); return false; }
+      }
+      if (current === 1) {
+        var ok = true;
+        ['first_name', 'last_name'].forEach(function (id) {
+          var v = $(id).value.trim();
+          var msg = !v ? 'Please enter your ' + (id === 'first_name' ? 'first' : 'last') + ' name.' : (!NAME.test(v) ? 'Please use letters only.' : '');
+          fieldErr(id, msg); if (msg) ok = false;
+        });
+        var m = $('mobile').value.replace(/\D/g, '');
+        var mmsg = /^[6-9]\d{9}$/.test(m) ? '' : 'Please enter a valid 10-digit Indian mobile number.';
+        fieldErr('mobile', mmsg); if (mmsg) ok = false;
+        var em = $('email').value.trim();
+        var emsg = !em ? 'Please enter your email address.' : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) ? '' : 'Please enter a valid email address.');
+        fieldErr('email', emsg); if (emsg) ok = false;
+        if (!ok) { var bad = steps[1].querySelector('[aria-invalid=true]'); if (bad) bad.focus(); }
+        return ok;
+      }
+      if (current === 2) {
+        if (!/^\d{5}$/.test($('captcha').value.trim())) { stepErr('Please type the 5 digits from the picture.'); return false; }
+      }
+      if (current === 3) {
+        if (!$('consent').checked) { stepErr('Please tick the first box to agree before submitting.'); return false; }
+      }
+      return true;
+    }
+
+    function setBusy(on) { busy = on; next.disabled = on; next.textContent = on ? 'Please wait…' : (current === steps.length - 1 ? 'Submit' : 'Continue'); }
+
+    next.addEventListener('click', function () {
+      if (busy || !checkStep()) return;
+      if (current === 2) { // verify captcha on the server before moving on
+        setBusy(true);
+        post('api/captcha.php', { code: $('captcha').value.trim() }).then(function (res) {
+          setBusy(false);
+          if (res.ok) { show(3); return; }
+          stepErr(res.error || 'That code did not match. Please try the new one.');
+          newCaptcha(); $('captcha').focus();
+        });
+        return;
+      }
+      if (current === 3) { submit(); return; }
+      show(current + 1);
+    });
+
+    back.addEventListener('click', function () { if (!busy && current > 0) show(current - 1); });
+    $('captcha-new').addEventListener('click', function () { stepErr(''); newCaptcha(); $('captcha').focus(); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); next.click(); }
+    });
+    $('captcha').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
+    // Mobile shown as "98765 43210": digits only, a space after the first 5
+    $('mobile').addEventListener('input', function () {
+      var d = this.value.replace(/\D/g, '').slice(0, 10);
+      this.value = d.length > 5 ? d.slice(0, 5) + ' ' + d.slice(5) : d;
+    });
+    ['first_name', 'last_name', 'mobile', 'email'].forEach(function (id) {
+      $(id).addEventListener('input', function () { if ($(id).getAttribute('aria-invalid') === 'true') fieldErr(id, ''); });
+    });
+    document.querySelectorAll('input[name=employment]').forEach(function (r) {
+      r.addEventListener('change', function () { stepErr(''); });
+    });
+
+    function submit() {
+      var params = new URLSearchParams(location.search);
+      var data = {
+        employment: document.querySelector('input[name=employment]:checked').value,
+        first_name: $('first_name').value.trim(),
+        last_name: $('last_name').value.trim(),
+        mobile: $('mobile').value.replace(/\D/g, ''),
+        email: $('email').value.trim(),
+        consent: $('consent').checked ? 'yes' : '',
+        marketing: $('marketing').checked ? 'yes' : '',
+        website: $('website').value,
+        elapsed: String(Date.now() - started)
+      };
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { data[k] = params.get(k) || ''; });
+      setBusy(true);
+      post('api/submit.php', data).then(function (res) {
+        setBusy(false);
+        if (res.ok) {
+          $('form').hidden = true; $('actions').hidden = true; $('footer').hidden = true; $('done').hidden = false;
+          $('done-title').textContent = 'Hey ' + data.first_name + '!';
+          window.scrollTo(0, 0);
+          if (window.hlShowAssistant) window.hlShowAssistant(data.first_name);
+          return;
+        }
+        if (res.step === 'captcha') { show(2); newCaptcha(); stepErr(res.error); return; }
+        if (res.step === 'details') { show(1); }
+        stepErr(res.error || 'Something went wrong. Please try again.');
+      });
+    }
+
+    show(0);
+  })();
+
+  // ---- Assistant (the girl) ----
+  (function () {
+    var CHAT_URL = 'https://iamkratu.ai/customer-chat/?key=f07e03c8a4f7440641acdab40bd6bab3';
+    var avatar = document.getElementById('avatar');
+    var chat = document.getElementById('chat');
+    var bubble = document.getElementById('bubble');
+    var media = document.getElementById('media');
+    var video = document.getElementById('girl-video');
+    var img = document.getElementById('girl-img');
+    var assistant = document.getElementById('assistant');
+    var mounted = false;
+
+    // Animated girl: WebM with transparency on Chrome/Android/Firefox, animated WebP on iPhone/Safari
+    // (no WebM transparency there). Reduced motion keeps the still picture.
+    function animate() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var ua = navigator.userAgent;
+      var webkitOnly = /iP(hone|ad|od)/.test(ua) || (/Safari\//.test(ua) && !/(Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android)/.test(ua));
+      if (webkitOnly) { img.src = 'video/assistant.webp'; return; }
+      video.addEventListener('playing', function () { media.classList.add('is-playing'); }, { once: true });
+      video.src = 'video/assistant.webm';
+      var p = video.play(); if (p && p.catch) p.catch(function () {});
+    }
+
+    // Called once the form has been submitted: she appears under the card, waves, and says hi by name.
+    window.hlShowAssistant = function (firstName) {
+      document.getElementById('bubble-text').textContent = 'Any questions? Chat with me';
+      assistant.hidden = false;
+      animate();
+    };
+
+    function open(state) {
+      var isOpen = typeof state === 'boolean' ? state : chat.hidden;
+      if (isOpen && !mounted) {
+        var f = document.createElement('iframe');
+        f.src = CHAT_URL;
+        f.title = 'HandLoan.ai Assistant chat';
+        f.allow = 'microphone; clipboard-write';
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals');
+        f.addEventListener('load', function () { var l = document.getElementById('chat-loading'); if (l) l.remove(); });
+        document.getElementById('chat-body').appendChild(f);
+        mounted = true;
+      }
+      chat.hidden = !isOpen;
+      avatar.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) document.getElementById('chat-close').focus(); else avatar.focus();
+    }
+    avatar.addEventListener('click', function () { open(); });
+    bubble.addEventListener('click', function () { open(true); });
+    document.getElementById('chat-close').addEventListener('click', function () { open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !chat.hidden) open(false); });
+
+  })();
+  </script>
+</body>
+</html>

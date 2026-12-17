@@ -77,7 +77,7 @@ export default function Partners() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th scope="col">Lending partner</th>
+                    <th scope="col">ONDC lending partner</th>
                     <th scope="col">Registered name</th>
                     <th scope="col">Type</th>
                     <th scope="col">RBI registration</th>

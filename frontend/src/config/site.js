@@ -29,7 +29,7 @@ export const site = {
     registeredOffice:
       '1st Floor, Shop No. 220, Building No. 3, Citi Mall, Link Road, Andheri (West), Mumbai, Maharashtra 400053, India',
     operatingOffice:
-      'Jatta M Kommerce Pvt Ltd, REGUS, Unit No 2201A, 22nd Floor, World Trade Center, Brigade Gateway Campus, Malleswaram (W), Bangalore - 560055, Karnataka, India',
+      'Jatta M Kommerce Private Limited, Third Floor, Shop No 05, Stellar Mall, Besides J G College, Vidyanagar, Hubballi - 580021, Karnataka, India',
     foundedYear: 2024,
   },
 
@@ -53,7 +53,7 @@ export const site = {
     phoneDisplay: '+91 99866 07600',
     phoneHref: '+919986607600',
     address:
-      'Jatta M Kommerce Pvt Ltd, REGUS, Unit No 2201A, 22nd Floor, World Trade Center, Brigade Gateway Campus, Malleswaram (W), Bangalore - 560055, Karnataka, India',
+      'Jatta M Kommerce Private Limited, Third Floor, Shop No 05, Stellar Mall, Besides J G College, Vidyanagar, Hubballi - 580021, Karnataka, India',
     supportResolution: '7 working days',
     officerResolution: '15 days',
     acknowledgement: '2 working days',
@@ -91,11 +91,13 @@ export const site = {
     // The file lives in public/apk/ and is NOT in git (it is over GitHub's 100 MB limit): upload it to
     // public_html/apk/ on Hostinger yourself. Set url to '' to switch the download off — the app buttons
     // then go back to "Start Enquiry" and open the enquiry form.
+    // OFF until we have the LOAN app's APK. (app-2.1.4.apk = the AEPS/recharge payments app, not the loan
+    // app, so it must not be offered here.) To switch on: put the file in public/apk/ and fill all four.
     apk: {
-      url: '/apk/app-2.1.4.apk',
-      version: '2.1.4',
-      size: '123 MB',
-      sha256: '10f39d84eaf8d7d36169375ee5faf957a87594ca67a05a44f8bcf6b7e2c2cfde',
+      url: '',
+      version: '',
+      size: '',
+      sha256: '',
     },
   },
 
@@ -263,7 +265,7 @@ export const technologyPartners = [
     website: 'https://iamkratu.ai',
   },
   {
-    verified: false, // confirm HandLoan.ai's ONDC participation before switching on
+    verified: true, // HandLoan.ai's ONDC participation confirmed by the user, 12 November 2026
     name: 'Open Network for Digital Commerce (ONDC)',
     role: 'Open network through which loan applications can reach participating regulated lenders',
     website: 'https://ondc.org',

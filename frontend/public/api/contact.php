@@ -4,6 +4,8 @@
  *
  *   form_type = enquiry | contact  → emailed to help@handloan.ai
  *   form_type = grievance          → emailed to help@handloan.ai, subject starts with [Grievance]
+ *   Enquiries (not grievances) are also added to the Google Sheet's "Website Leads" tab when
+ *   api/sheet-config.php exists on the server (see sheetUrl() below).
  *
  * Before going live, create these mailboxes in Hostinger (Emails → Email Accounts):
  *   no-reply@handloan.ai (sender) and help@handloan.ai (the Grievance Officer must also read it)
@@ -74,6 +76,51 @@ function inr(int $n): string {
 }
 function fail(string $msg): void {
     respond(422, ['ok' => false, 'error' => $msg]);
+}
+
+/**
+ * Google Sheet (optional): enquiries are also added as rows to the "Website Leads" tab.
+ * The Apps Script link is kept ONLY on the server, in api/sheet-config.php, because the
+ * GitHub repo is public. That file contains one line:
+ *   <?php return 'https://script.google.com/macros/s/XXXX/exec';
+ * No file (or an invalid link) = nothing is sent to Google. The deploy zip never includes it,
+ * so re-deploying does not remove it.
+ */
+function sheetUrl(): string {
+    $file = __DIR__ . '/sheet-config.php';
+    if (!is_file($file)) return '';
+    $url = trim((string)(include $file));
+    return preg_match('#^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$#', $url) ? $url : '';
+}
+/** The row sent to the Sheet: fixed columns (time, mobile, source) + one column per field. */
+function sheetPayload(string $mobileDigits, array $fields): string {
+    $list = [];
+    foreach ($fields as $q => $a) $list[] = ['question' => $q, 'answer' => (string)$a];
+    return json_encode([
+        'type'        => 'website_form',
+        'sheetName'   => 'Website Leads',
+        'received_at' => date('d-m-Y H:i:s'),
+        'phone'       => '91' . $mobileDigits,
+        'source'      => 'Website',
+        'fields'      => $list,
+    ], JSON_UNESCAPED_UNICODE);
+}
+function pushToSheet(string $url, string $payload): bool {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $payload,
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+        CURLOPT_FOLLOWLOCATION => true, // Apps Script answers through a redirect
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT        => 8,
+    ]);
+    $resp = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $data = json_decode((string)$resp, true);
+    return $code == 200 && !empty($data['success']);
 }
 
 $type = field('form_type', 20);
@@ -201,6 +248,27 @@ $headers = [
 $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
 
 $sent = mail($to, $encodedSubject, implode("\n", $lines) . "\n", implode("\r\n", $headers), '-f' . FROM_EMAIL);
+
+// Enquiries (not complaints) also go to the Google Sheet, even if the email failed, so no lead is lost.
+if ($type !== 'grievance' && ($sheet = sheetUrl()) !== '') {
+    $yn = fn(string $key): string => ticked($key) ? 'YES' : 'NO';
+    $sheetOk = pushToSheet($sheet, sheetPayload($digits, [
+        'Form'                                   => $label,
+        'Name'                                   => $name,
+        'Email'                                  => $email,
+        'Loan type'                              => $loanType,
+        'Amount (₹)'                             => inr($amount),
+        'City'                                   => $city,
+        'Employment'                             => $emp,
+        'Monthly income'                         => $income,
+        'Message'                                => $message,
+        'Consent: Privacy & Terms'               => $yn('consent_terms'),
+        'Consent: Contact (call/SMS/WhatsApp/email)' => $yn('consent_contact'),
+        'Consent: Share with a listed lender after consent' => $yn('consent_future'),
+        'Consent: Marketing messages (optional)' => $yn('consent_marketing'),
+    ]));
+    if (!$sheetOk) error_log('HandLoan contact.php: Google Sheet push failed');
+}
 
 if (!$sent) {
     respond(500, ['ok' => false, 'error' => 'We could not send your message right now.']);

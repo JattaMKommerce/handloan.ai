@@ -48,7 +48,7 @@ The build prints items 2 and 3 as reminders on every run.
 | `[TODO: …]` placeholders | ✅ **0** | Build prints "No TODO placeholders found" |
 | CIN U58200MH2024PTC428411 | ✅ Present | Footer (all 14 pages), About, Privacy, Terms, Contact, Disclaimer, Refund |
 | Grievance Officer **Amit** + **help@handloan.ai** (single customer email; no grievance@ address anywhere) | ✅ Present | Footer (all 14 pages), Grievance, Privacy, Terms, Refund, Disclaimer, Contact |
-| Mumbai registered address + Bangalore REGUS operating office | ✅ Present | Footer (all 14 pages) and About, Contact, policies |
+| Mumbai registered address + Hubballi operating office (updated 17 Dec 2026) | ✅ Present | Footer (all 14 pages) and About, Contact, policies |
 | Support hours (Mon–Sat, 9:30 AM – 6:30 PM IST) | ✅ Present | Footer (all 14 pages), Contact, Grievance, policies |
 | Logo strip: 10 logos with alt text, all files in build | ✅ Pass | Home, Lending Partners. Direction checked: moves left to right |
 | Partner table lists all 10 | ✅ Pass | Lending Partners |
@@ -59,9 +59,9 @@ The build prints items 2 and 3 as reminders on every run.
 | Form asks no PAN / Aadhaar / bank / documents / OTP | ✅ Pass | No such fields on any page |
 | Age **21 to 58**, income **₹15,000** | ✅ Pass | Home, Services, FAQ, Terms, Privacy, Contact. No "18+" or "21–60" |
 | Banned words (Instant, Guaranteed, 5-min, No CIBIL, Lowest, Quick Cash, Approved in minutes, 100% Approval, Hubli, QvikLoan) | ✅ None | All pages, titles and descriptions |
-| ONDC / EasyPay claims | ✅ None | All pages |
+| ONDC / EasyPay claims | ✅ ONDC shown only as a **technology network** on Lending Partners (HandLoan.ai's ONDC participation confirmed by management, 12 Nov 2026); never as a lender. EasyPay: none | Lending Partners, chatbot, apply form |
 | Effective date 5 November 2026 | ✅ Present | Privacy, Terms, Disclaimer, Refund |
-| 404 returns HTTP 404 | ✅ Configured — **verify after deploy** | `public/.htaccess` |
+| 404 returns HTTP 404 | ✅ **Verified live 12 Nov 2026**: unknown URLs and `/404.html` both return 404 | `public/.htaccess`, `not-found.html` (LiteSpeed-safe copy) |
 | Sitemap excludes 404 page | ✅ Pass | 13 content pages; 404 page is `noindex` |
 | No Meta Pixel / Google Analytics / API secrets in browser code | ✅ Pass | All shipped HTML and JS |
 | Fraud warning in every footer | ✅ Present | "Never pay anyone an upfront fee and never share your OTP…" |

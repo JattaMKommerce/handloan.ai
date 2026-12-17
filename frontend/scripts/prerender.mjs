@@ -89,6 +89,11 @@ for (const route of routes) {
   console.log(`  ✓ ${route.path.padEnd(24)} → ${path.relative(root, out)}`)
 }
 
+// The server shows "page not found" from a copy of 404.html (ErrorDocument in .htaccess). Hostinger runs
+// LiteSpeed, which has no REDIRECT_STATUS, so making /404.html itself return 404 while it is also the
+// ErrorDocument loops into a 500. With a separate copy there is nothing to loop.
+fs.copyFileSync(path.join(dist, '404.html'), path.join(dist, 'not-found.html'))
+
 const lastmod = new Date().toISOString().slice(0, 10)
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -54,8 +54,15 @@ const SHARING = [
   ],
   ['Website hosting (Hostinger)', 'Hosts this website and sends form submissions to our team by email.'],
   ['Our email service providers', 'Deliver and store the emails your form submissions and messages create.'],
-  ['iamkratu.ai', 'Provides the AI chat assistant, for messages you type in the chat.'],
-  ['WhatsApp (Meta)', 'Only if you choose to contact us on WhatsApp.'],
+  [
+    'Google (Google Sheets)',
+    'Stores the details you give in our enquiry form or WhatsApp questions in a spreadsheet our team uses to follow up.',
+  ],
+  [
+    'iamkratu.ai',
+    'Provides our AI chat assistant on this website and on WhatsApp, and stores those conversations and the answers you give there.',
+  ],
+  ['WhatsApp (Meta)', 'When you contact us on WhatsApp, or when we message you there because you agreed to it.'],
   ['Authorities', 'Where disclosure is required by law, or to prevent fraud or protect our users.'],
 ]
 

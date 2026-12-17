@@ -9,3 +9,7 @@ dist-ssr/
 .env.*
 .DS_Store
 Thumbs.db
+# Google Sheet link for api/contact.php — lives only on the server (the repo is public)
+sheet-config.php
+# Server-only secrets (Google Sheet / iamkratu keys) — the repo is public
+server-only/

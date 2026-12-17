@@ -28,10 +28,17 @@ npm run preview    # http://localhost:4173 (tests the built site)
 
 1. Run `npm run package`. This builds the site and creates `handloan-site.zip`.
 2. In hPanel, open **Websites → handloan.ai → File Manager → `public_html`**.
-3. **Back up the old site first:** select everything, download it, then delete it. That includes old `.html`
-   files, `css/`, `lib/`, `newimage/` and any `.apk` files.
-4. Upload `handloan-site.zip`, right-click it, choose **Extract**, then delete the zip.
+3. **Back up the old site first:** select everything in `public_html` and download it.
+   ⚠ **`public_html` also holds other live sites and server folders. NEVER delete or move:**
+   `crm.handloan.ai/`, `saas.handloan.ai/`, `outlet.qvikloan.com/`, `.well-known/`, `cgi-bin/`.
+   Delete **only** the old HandLoan.ai website files: the old `.html` files, `css/`, `js/`, `lib/`, `img/`,
+   `newimage/` and `apk/`.
+4. **Check the existing `.htaccess` before replacing it.** Open it and save a copy. It may hold rules for the
+   other sites above. If it has anything other than HTTPS or redirect rules, merge those lines into our
+   `.htaccess` instead of overwriting them.
+   Then upload `handloan-site.zip`, right-click it, choose **Extract**, then delete the zip.
    Make sure `.htaccess` is present. Turn on "show hidden files" if you can't see it.
+   The zip includes `apk/app-2.1.4.apk` (about 130 MB) while the APK download is switched on in `site.js`.
 5. In hPanel, under **Security → SSL**, make sure SSL is active.
 6. For the contact form, create the mailbox `no-reply@handloan.ai` in **Emails**. Form messages go to
    `help@handloan.ai`. To change that, edit `public/api/contact.php`.
